@@ -37,8 +37,9 @@ The agent is 3.9 points better overall, and the gain is largest on the challengi
 | Tokens per question | 988 | 5,028 |
 | Wall time for all 1,533 questions (32 at a time) | 106.7 s | 524.6 s |
 
-- The clearest effect of the tools is on broken queries. One shot submitted 311 queries that did not run at all
-  (a wrong column name, a wrong table). The agent, which can run its query before submitting, submitted 135.
+- The clearest effect of the tools is on broken queries. One shot submitted 311 queries that failed when
+  run (a wrong column or table name, a syntax error, or a query that ran past the 20-second limit). The agent,
+  which can run its query before submitting, submitted 135.
 - The agent answered 180 questions correctly that one shot got wrong, and got 121 wrong that one shot had right.
   So the net gain of about 60 questions hides a lot of movement in both directions: testing a query helps, but
   the extra steps also give the model chances to talk itself out of a correct answer.

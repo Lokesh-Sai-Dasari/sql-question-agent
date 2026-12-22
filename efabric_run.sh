@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full run on one GPU: serve an open model with vLLM, then score both methods on all 1,534 BIRD dev questions.
+# Full run on one GPU: serve an open model with vLLM, then score both methods on the BIRD dev questions.
 set -eo pipefail
 MODEL=${MODEL:-Qwen/Qwen2.5-7B-Instruct}
 pip install -q "vllm>=0.6.4"

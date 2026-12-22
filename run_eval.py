@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sqlite3
 import statistics
 import time
 from collections import defaultdict
@@ -83,10 +84,20 @@ def main(argv=None):
     out.mkdir(exist_ok=True)
 
     gold_cache: dict = {}
+    skipped = []
     for q in qs:  # gold answers once, up front, so method timings are not polluted
-        gold_cache[q.qid] = ReadOnlyDB(db_path(dev_dir, q.db_id), time_limit=120).execute(q.gold_sql)
+        gdb = ReadOnlyDB(db_path(dev_dir, q.db_id), time_limit=120)
+        try:
+            gold_cache[q.qid] = gdb.execute(q.gold_sql)
+        except sqlite3.Error as e:  # a reference query that fails or runs past 120 s cannot be scored against
+            skipped.append({"qid": q.qid, "db": q.db_id, "error": str(e)})
+        finally:
+            gdb.close()
+    qs = [q for q in qs if q.qid in gold_cache]
+    print(f"{len(qs)} questions to score, {len(skipped)} skipped (reference query failed or timed out)", flush=True)
 
-    metrics = {"model": a.model, "questions": len(qs), "date": time.strftime("%Y-%m-%d"), "methods": {}}
+    metrics = {"model": a.model, "questions": len(qs), "skipped_reference_failed": skipped,
+               "date": time.strftime("%Y-%m-%d"), "methods": {}}
     results = {}
     for method in a.methods.split(","):
         t0 = time.perf_counter()
